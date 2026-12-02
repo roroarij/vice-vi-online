@@ -2,6 +2,9 @@
 
 A realistic 3D open-world multiplayer & AI-populated sandbox game inspired by **GTA VI**, built with **Three.js (PBR + UnrealBloom)**, **React**, **TypeScript**, **WebAudio Procedural Synth/SFX**, and **Trystero Serverless WebRTC P2P + BroadcastChannel**.
 
+- **Repository**: `https://github.com/roroarij/vice-vi-online`
+- **Auto-Deploy**: Connected to Vercel (`roroarijs-projects/vice-vi-online`) for automatic production builds on every push to `main`.
+
 ## Key Features
 
 - **Serverless Real-Time Multiplayer + Full Solo AI Ecosystem**:
