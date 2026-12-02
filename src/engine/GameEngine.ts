@@ -34,6 +34,7 @@ import {
   WeaponId,
 } from '../types/game';
 import { AudioEngine } from './AudioEngine';
+import { assetRegistry } from './AssetManager';
 import {
   CharacterArchetype,
   CharacterRig,
@@ -258,34 +259,37 @@ export class GameEngine {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 0.98;
     this.container.appendChild(this.renderer.domElement);
 
-    // Scene & Camera
+    // Scene & Camera (Realistic 35mm cinema lens FOV)
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(
-      62,
+      52,
       this.container.clientWidth / this.container.clientHeight,
       0.25,
       1500
     );
 
-    // Post-processing with subtle Vice Neon Bloom
+    // Post-processing with subtle realistic highlight bloom
     this.composer = new EffectComposer(this.renderer);
     const renderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(renderPass);
 
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(this.container.clientWidth, this.container.clientHeight),
-      0.38,
-      0.55,
-      0.82
+      0.2,
+      0.45,
+      0.88
     );
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
 
+    // Begin async load of rigged GLB characters & sculpted Ferrari GLB
+    assetRegistry.loadAll().catch(() => {});
+
     // World, VFX, Audio
-    this.world = buildLeonidaWorld(this.scene);
+    this.world = buildLeonidaWorld(this.scene, this.renderer);
     this.vfx = new VFXManager(this.scene);
     this.audio = new AudioEngine();
 
@@ -372,6 +376,7 @@ export class GameEngine {
 
   public setWeather(w: WeatherKind) {
     this.weather = w;
+    this.world.setWeatherEnv(w);
     this.pushFeed(`Leonida Atmosphere set to ${w.toUpperCase()}`, '#38bdf8');
   }
 
@@ -525,10 +530,10 @@ export class GameEngine {
   }
 
   private populateInitialVehicles() {
-    // Signature Parked Supercars & Muscle right along Ocean Drive & Downtown
+    // Signature Parked Exotic & Sports Cars along Ocean Drive & Downtown
     this.spawnVehicle({
       kind: 'supercar',
-      color: '#ff2a85',
+      color: '#b91c1c',
       x: 113.5,
       y: 0.14,
       z: 22,
@@ -537,7 +542,7 @@ export class GameEngine {
     });
     this.spawnVehicle({
       kind: 'sports',
-      color: '#00e5ff',
+      color: '#f1f5f9',
       x: 113.5,
       y: 0.14,
       z: 6,
@@ -546,7 +551,7 @@ export class GameEngine {
     });
     this.spawnVehicle({
       kind: 'muscle',
-      color: '#facc15',
+      color: '#14171c',
       x: 113.5,
       y: 0.14,
       z: 185,
@@ -2503,12 +2508,10 @@ export class GameEngine {
   // ===========================================================================
   private updateCamera(dt: number) {
     if (this.menuMode) {
-      // Iconic Cinematic Flyover of Ocean Drive & Vice Beach!
-      const angle = this.elapsed * 0.14;
-      const cx = 135 + Math.cos(angle) * 48;
-      const cz = Math.sin(angle) * 140;
-      this.camera.position.set(cx, 26 + Math.sin(this.elapsed * 0.4) * 4, cz);
-      this.camera.lookAt(82, 12, cz * 0.65);
+      // Street-level cinematic tracking shot down Ocean Drive showing Ferraris, palms & architecture
+      const cz = Math.sin(this.elapsed * 0.11) * 95;
+      this.camera.position.set(126, 5.2 + Math.sin(this.elapsed * 0.35) * 1.2, cz + 22);
+      this.camera.lookAt(96, 4.0, cz - 18);
       return;
     }
 
@@ -2522,30 +2525,28 @@ export class GameEngine {
     }
 
     if (this.isWasted) {
-      // GTA Slow-Mo rising overhead wasted cam
       this.camera.position.lerp(new THREE.Vector3(this.px + 4, this.py + 14, this.pz + 4), dt * 1.4);
       this.camera.lookAt(this.px, this.py, this.pz);
       return;
     }
 
-    let targetFov = 62;
-    let dist = 4.6;
-    let heightOffset = 1.65;
-    let shoulderOffset = 0.58;
+    let targetFov = 52;
+    let dist = 3.45;
+    let heightOffset = 1.52;
+    let shoulderOffset = 0.46;
 
     if (this.currentVehicle) {
       const v = this.currentVehicle;
       const absSpd = Math.abs(v.speed);
-      dist = v.kind === 'helicopter' ? 12.5 : 7.6 + Math.min(2.4, absSpd * 0.045);
-      heightOffset = v.kind === 'helicopter' ? 3.8 : 2.35;
+      dist = v.kind === 'helicopter' ? 11.5 : 6.15 + Math.min(1.8, absSpd * 0.035);
+      heightOffset = v.kind === 'helicopter' ? 3.4 : 1.72;
       shoulderOffset = 0;
-      targetFov = 62 + Math.min(16, absSpd * 0.26);
+      targetFov = 54 + Math.min(13, absSpd * 0.22);
     } else if (this.mouseDownRight) {
-      // Over-the-shoulder ADS zoom
-      dist = 2.25;
-      heightOffset = 1.56;
-      shoulderOffset = 0.72;
-      targetFov = 44;
+      dist = 1.85;
+      heightOffset = 1.54;
+      shoulderOffset = 0.56;
+      targetFov = 38;
     }
 
     this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, targetFov, dt * 8);

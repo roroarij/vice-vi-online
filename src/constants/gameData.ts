@@ -309,15 +309,15 @@ export const BOAT_DOCK_LOCATIONS = [
 ];
 
 export const VEHICLE_COLORS = [
-  '#ff2a85', // Vice Neon Pink
-  '#00e5ff', // Miami Cyan
-  '#ff6b00', // Sunset Tangerine
-  '#facc15', // Racing Yellow
-  '#ef4444', // Rosso Corsa
-  '#8b5cf6', // Ultraviolet
-  '#10b981', // Emerald Metallic
-  '#f8fafc', // Pearl White
-  '#1e293b', // Midnight Carbon
+  '#b91c1c', // Rosso Corsa Metallic
+  '#14171c', // Nero Daytona Carbon
+  '#f1f5f9', // Bianco Fuji Pearl
+  '#475569', // Grigio Silverstone
+  '#1d4ed8', // Blu Tour de France
+  '#ca8a04', // Giallo Triplo Strato
+  '#065f46', // Verde Abetone
+  '#9a3412', // Rame Copper Metallic
+  '#cbd5e1', // Argento Nurburgring
 ];
 
 export const BOT_ROSTER = [
